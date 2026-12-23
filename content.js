@@ -51,7 +51,7 @@
     minBtn.textContent = isHidden ? "−" : "+";
   });
 
-  // 1. SEARCH: Redirects LinkedIn to the compiled People search
+  // 1. SEARCH: Uses strict AND when multiple fields are filled
   document.getElementById("yf-search-btn").addEventListener("click", () => {
     const name = document.getElementById("yf-name").value.trim();
     const uni = document.getElementById("yf-uni").value.trim();
@@ -63,36 +63,38 @@
     if (name) parts.push(`"${name}"`);
     if (uni) parts.push(`"${uni}"`);
     if (batch) parts.push(`"${batch}"`);
-    if (course) parts.push(`"${course}"`);
+    if (course) {
+      // Single course -> exact phrase; comma-separated -> grouped OR
+      const courses = course.split(",").map((c) => `"${c.trim()}"`).filter(Boolean);
+      parts.push(courses.length > 1 ? `(${courses.join(" OR ")})` : courses[0]);
+    }
     if (role) {
-      // Allow comma-separated roles like: Founder, Co-founder
-      const roleGroup = role
-        .split(",")
-        .map((r) => `"${r.trim()}"`)
-        .filter(Boolean)
-        .join(" OR ");
-      parts.push(`(${roleGroup})`);
+      const roles = role.split(",").map((r) => `"${r.trim()}"`).filter(Boolean);
+      parts.push(roles.length > 1 ? `(${roles.join(" OR ")})` : roles[0]);
     }
 
-    const query = parts.join(" AND ");
-    if (!query) {
+    if (parts.length === 0) {
       statusEl.textContent = "Enter at least one filter first!";
       return;
     }
 
+    // If only 1 filter is filled, don't wrap in extra AND
+    const query = parts.length === 1 ? parts[0] : parts.join(" AND ");
     const url = `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(query)}`;
     window.location.href = url;
   });
 
-  // 2. FILTER PAGE: Strictly hides visible cards that don't match
+  // 2. FILTER PAGE: Strictly hides any card missing even ONE filled filter
   document.getElementById("yf-filter-btn").addEventListener("click", () => {
+    const name = document.getElementById("yf-name").value.trim().toLowerCase();
     const uni = document.getElementById("yf-uni").value.trim().toLowerCase();
     const batch = document.getElementById("yf-batch").value.trim().toLowerCase();
     const course = document.getElementById("yf-course").value.trim().toLowerCase();
     const role = document.getElementById("yf-role").value.trim().toLowerCase();
 
-    // Find LinkedIn search result list items
-    const cards = document.querySelectorAll("li.reusable-search__result-container, div[data-view-name='search-entity-result-universal-template']");
+    const cards = document.querySelectorAll(
+      "li.reusable-search__result-container, div[data-view-name='search-entity-result-universal-template']"
+    );
     if (cards.length === 0) {
       statusEl.textContent = "No result cards found on this page.";
       return;
@@ -101,17 +103,21 @@
     let shown = 0;
     cards.forEach((card) => {
       const text = card.innerText.toLowerCase();
-      let matches = true;
+      let matchesAll = true; // Strict AND flag
 
-      if (uni && !text.includes(uni)) matches = false;
-      if (batch && !text.includes(batch)) matches = false;
-      if (course && !text.includes(course)) matches = false;
+      if (name && !text.includes(name)) matchesAll = false;
+      if (uni && !text.includes(uni)) matchesAll = false;
+      if (batch && !text.includes(batch)) matchesAll = false;
+      if (course) {
+        const courses = course.split(",").map((c) => c.trim()).filter(Boolean);
+        if (!courses.some((c) => text.includes(c))) matchesAll = false;
+      }
       if (role) {
         const roles = role.split(",").map((r) => r.trim()).filter(Boolean);
-        if (!roles.some((r) => text.includes(r))) matches = false;
+        if (!roles.some((r) => text.includes(r))) matchesAll = false;
       }
 
-      if (matches) {
+      if (matchesAll) {
         card.classList.remove("yf-hidden");
         shown++;
       } else {
@@ -119,12 +125,21 @@
       }
     });
 
-    statusEl.textContent = `Showing ${shown} of ${cards.length} matching cards.`;
+    statusEl.textContent = `Strict AND: ${shown} of ${cards.length} matched all filters.`;
   });
 
-  // 3. RESET: Un-hides everything
+  // 3. RESET: Un-hides all cards, clears every input box, and wipes saved storage
   document.getElementById("yf-reset-btn").addEventListener("click", () => {
+    // 1. Restore any hidden profile cards
     document.querySelectorAll(".yf-hidden").forEach((el) => el.classList.remove("yf-hidden"));
-    statusEl.textContent = "All cards restored.";
+
+    // 2. Clear all 5 input boxes on screen
+    fields.forEach((id) => {
+      document.getElementById(id).value = "";
+    });
+
+    // 3. Delete the saved entries so they don't reappear on reload
+    chrome.storage.local.remove(fields, () => {
+      statusEl.textContent = "Cleared all filters and restored cards.";
+    });
   });
-})();
