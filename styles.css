@@ -1,0 +1,84 @@
+#yashu-filter-bar {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 99999;
+  width: 310px;
+  background: #ffffff;
+  border: 1px solid #d0d7de;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  padding: 14px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: #1f2328;
+}
+
+#yashu-filter-bar .yf-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  font-weight: 700;
+  font-size: 14px;
+  color: #0a66c2;
+}
+
+#yashu-filter-bar .yf-toggle {
+  background: none;
+  border: none;
+  font-size: 16px;
+  cursor: pointer;
+  color: #57606a;
+}
+
+#yashu-filter-bar input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px 10px;
+  margin-bottom: 8px;
+  border: 1px solid #cfd8e3;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+#yashu-filter-bar .yf-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+#yashu-filter-bar button.yf-btn {
+  flex: 1;
+  padding: 8px;
+  border: none;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#yashu-filter-bar .yf-btn-search {
+  background: #0a66c2;
+  color: #ffffff;
+}
+
+#yashu-filter-bar .yf-btn-filter {
+  background: #057642;
+  color: #ffffff;
+}
+
+#yashu-filter-bar .yf-btn-reset {
+  background: #eaeef2;
+  color: #24292f;
+}
+
+#yashu-filter-bar .yf-status {
+  margin-top: 8px;
+  font-size: 11px;
+  color: #57606a;
+  text-align: center;
+}
+
+.yf-hidden {
+  display: none !important;
+}
